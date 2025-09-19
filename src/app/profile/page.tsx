@@ -80,6 +80,7 @@ function ProfilePageContent() {
   async function onSubmit(data: ProfileFormValues) {
     // Update the mock data object
     studentProfile.name = data.name;
+    studentProfile.email = data.email;
     studentProfile.skills = data.skills;
     studentProfile.qualifications = data.qualifications;
     studentProfile.locationPreference = data.locationPreference;
@@ -135,7 +136,7 @@ function ProfilePageContent() {
                           <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="e.g. priya.sharma@email.com" {...field} readOnly />
+                              <Input type="email" placeholder="e.g. priya.sharma@email.com" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
