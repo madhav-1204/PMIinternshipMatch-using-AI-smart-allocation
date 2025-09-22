@@ -10,6 +10,20 @@ import ToasterProvider from '@/components/toaster-provider';
 export const metadata: Metadata = {
   title: 'PMInternMatch',
   description: 'AI-powered internship matching to launch your career.',
+  openGraph: {
+    title: 'PMInternMatch',
+    description: 'AI-powered internship matching to launch your career.',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'PMInternMatch - AI-Powered Internship Matching',
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
