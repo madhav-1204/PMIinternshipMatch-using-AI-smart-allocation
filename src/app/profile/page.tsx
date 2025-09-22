@@ -20,7 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { studentProfile, availableSkills } from '@/lib/data';
 import { User, Save } from 'lucide-react';
-import AuthGuard from '@/components/auth-guard';
+import { useAuth } from '@/context/auth-provider';
 import { useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -45,6 +45,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 function ProfilePageContent() {
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -63,6 +64,7 @@ function ProfilePageContent() {
   });
   
   useEffect(() => {
+    // When the user status changes, reset the form with the correct profile data
     form.reset({
       name: studentProfile.name,
       email: studentProfile.email,
@@ -74,7 +76,7 @@ function ProfilePageContent() {
       cgpa: studentProfile.cgpa,
       phoneNumber: studentProfile.phoneNumber,
     });
-  }, [form]);
+  }, [form, user]); // Rerun when user changes
 
 
   async function onSubmit(data: ProfileFormValues) {
@@ -99,207 +101,205 @@ function ProfilePageContent() {
   }
 
   return (
-    <AuthGuard>
-        <div className="container mx-auto py-8 px-4">
-          <div className="max-w-3xl mx-auto">
-            <Card className="shadow-lg">
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <User className="h-8 w-8 text-primary" />
-                  <div>
-                    <CardTitle>Student Profile</CardTitle>
-                    <CardDescription>Keep your profile updated to get the best internship matches.</CardDescription>
-                  </div>
+    <div className="container mx-auto py-8 px-4">
+        <div className="max-w-3xl mx-auto">
+        <Card className="shadow-lg">
+            <CardHeader>
+            <div className="flex items-center gap-4">
+                <User className="h-8 w-8 text-primary" />
+                <div>
+                <CardTitle>Student Profile</CardTitle>
+                <CardDescription>Keep your profile updated to get the best internship matches.</CardDescription>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            </div>
+            </CardHeader>
+            <CardContent>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Priya Sharma" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                            <Input type="email" placeholder="e.g. priya.sharma@email.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="college"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>College</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Indian Institute of Technology, Bombay" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="cgpa"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>CGPA (on a 10-point scale)</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. 8.5" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. +91 98765 43210" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                <FormField
+                    control={form.control}
+                    name="skills"
+                    render={() => (
+                    <FormItem>
+                        <div className="mb-4">
+                        <FormLabel className="text-base">Skills</FormLabel>
+                        <FormDescription>
+                            Select the skills you possess.
+                        </FormDescription>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {availableSkills.map((item) => (
+                        <FormField
+                            key={item}
+                            control={form.control}
+                            name="skills"
+                            render={({ field }) => {
+                            return (
+                                <FormItem
+                                key={item}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                                >
+                                <FormControl>
+                                    <Checkbox
+                                    checked={field.value?.includes(item)}
+                                    onCheckedChange={(checked) => {
+                                        return checked
+                                        ? field.onChange([...field.value, item])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                                (value) => value !== item
+                                            )
+                                            )
+                                    }}
+                                    />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                    {item}
+                                </FormLabel>
+                                </FormItem>
+                            )
+                            }}
+                        />
+                        ))}
+                        </div>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="qualifications"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Qualifications</FormLabel>                          
+                        <FormControl>
+                        <Textarea
+                            placeholder="Summarize your academic and professional qualifications..."
+                            className="resize-y min-h-[120px]"
+                            {...field}
+                        />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Full Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. Priya Sharma" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input type="email" placeholder="e.g. priya.sharma@email.com" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                       <FormField
-                        control={form.control}
-                        name="college"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>College</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. Indian Institute of Technology, Bombay" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                       <FormField
-                        control={form.control}
-                        name="cgpa"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>CGPA (on a 10-point scale)</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. 8.5" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                       <FormField
-                        control={form.control}
-                        name="phoneNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Phone Number</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. +91 98765 43210" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
                     <FormField
-                      control={form.control}
-                      name="skills"
-                      render={() => (
+                    control={form.control}
+                    name="locationPreference"
+                    render={({ field }) => (
                         <FormItem>
-                          <div className="mb-4">
-                            <FormLabel className="text-base">Skills</FormLabel>
+                        <FormLabel>Preferred Working Location</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select your preference" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            <SelectItem value="On-site">On-site</SelectItem>
+                            <SelectItem value="Hybrid">Hybrid</SelectItem>
+                            <SelectItem value="Remote">Remote</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="expectedSalary"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Expected Salary</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. ₹30,000 /month" {...field} />
+                        </FormControl>
                             <FormDescription>
-                              Select the skills you possess.
-                            </FormDescription>
-                          </div>
-                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                          {availableSkills.map((item) => (
-                            <FormField
-                              key={item}
-                              control={form.control}
-                              name="skills"
-                              render={({ field }) => {
-                                return (
-                                  <FormItem
-                                    key={item}
-                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                  >
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(item)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, item])
-                                            : field.onChange(
-                                                field.value?.filter(
-                                                  (value) => value !== item
-                                                )
-                                              )
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                      {item}
-                                    </FormLabel>
-                                  </FormItem>
-                                )
-                              }}
-                            />
-                          ))}
-                          </div>
-                          <FormMessage />
+                            Enter your desired monthly salary.
+                        </FormDescription>
+                        <FormMessage />
                         </FormItem>
-                      )}
+                    )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="qualifications"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Qualifications</FormLabel>                          
-                          <FormControl>
-                            <Textarea
-                              placeholder="Summarize your academic and professional qualifications..."
-                              className="resize-y min-h-[120px]"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <FormField
-                        control={form.control}
-                        name="locationPreference"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Preferred Working Location</FormLabel>
-                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select your preference" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="On-site">On-site</SelectItem>
-                                <SelectItem value="Hybrid">Hybrid</SelectItem>
-                                <SelectItem value="Remote">Remote</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                       <FormField
-                        control={form.control}
-                        name="expectedSalary"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Expected Salary</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. ₹30,000 /month" {...field} />
-                            </FormControl>
-                             <FormDescription>
-                              Enter your desired monthly salary.
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                     </div>
-                    <Button type="submit" disabled={!form.formState.isDirty || form.formState.isSubmitting}>
-                      <Save className="mr-2 h-4 w-4" />
-                      {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-            </Card>
-          </div>
+                    </div>
+                <Button type="submit" disabled={!form.formState.isDirty || form.formState.isSubmitting}>
+                    <Save className="mr-2 h-4 w-4" />
+                    {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+                </Button>
+                </form>
+            </Form>
+            </CardContent>
+        </Card>
         </div>
-    </AuthGuard>
+    </div>
   );
 }
 
