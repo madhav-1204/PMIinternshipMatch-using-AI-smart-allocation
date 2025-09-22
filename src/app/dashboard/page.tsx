@@ -37,6 +37,7 @@ function getStatusVariant(status: Application['status']): 'default' | 'secondary
 function FormattedDate({ dateString }: { dateString: string }) {
     const [formattedDate, setFormattedDate] = useState('');
     useEffect(() => {
+        // This ensures the date is formatted only on the client, preventing hydration mismatch.
         setFormattedDate(new Date(dateString).toLocaleDateString());
     }, [dateString]);
 
