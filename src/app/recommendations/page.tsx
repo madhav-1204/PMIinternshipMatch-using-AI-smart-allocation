@@ -24,13 +24,7 @@ function RecommendationsPageContent() {
     setRecommendations(null);
     
     // Create a fresh copy of the profile data to ensure the latest updates are used.
-    const profileData = {
-      name: studentProfile.name,
-      skills: studentProfile.skills,
-      qualifications: studentProfile.qualifications,
-      preferences: studentProfile.preferences,
-      expectedSalary: studentProfile.expectedSalary,
-    };
+    const {id, email, ...profileData} = studentProfile;
     
     const result = await getInternshipRecommendations(profileData);
 
