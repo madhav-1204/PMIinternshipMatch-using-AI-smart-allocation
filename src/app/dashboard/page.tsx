@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { ArrowRight, Briefcase, FileCheck, Award, Sparkles } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartPie, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { PieChart } from 'recharts';
-import AuthGuard from '@/components/auth-guard';
+import { useAuth } from '@/context/auth-provider';
 import { useState, useEffect } from 'react';
 import { AIInternshipMatchingOutput } from '@/ai/flows/ai-internship-matching';
 import { getInternshipRecommendations } from '@/lib/actions';
@@ -68,11 +68,16 @@ function ApplicationCard({ application }: { application: Application & { interns
 }
 
 function DashboardPageContent() {
+  const { user } = useAuth();
   const [recommendations, setRecommendations] = useState<AIInternshipMatchingOutput | null>(null);
   const [isLoadingRecs, setIsLoadingRecs] = useState(true);
 
   useEffect(() => {
     async function fetchRecommendations() {
+      if (!user) {
+        setIsLoadingRecs(false);
+        return;
+      };
       setIsLoadingRecs(true);
       const {id, email, ...profileData} = studentProfile;
       const result = await getInternshipRecommendations(profileData);
@@ -82,7 +87,7 @@ function DashboardPageContent() {
       setIsLoadingRecs(false);
     }
     fetchRecommendations();
-  }, []);
+  }, [user]);
 
   const enrichedApplications = applications.map(app => {
     const internship = internships.find(i => i.id === app.internshipId);
@@ -131,124 +136,122 @@ function DashboardPageContent() {
   } as const;
 
   return (
-    <AuthGuard>
-        <div className="bg-background">
-          <div className="container mx-auto py-8 px-4">
-            <div className="mb-8">
-                <h1 className="text-4xl font-headline font-bold">Dashboard</h1>
-                <p className="text-muted-foreground mt-2">Track all your internship applications in one place.</p>
-            </div>
+    <div className="bg-background">
+      <div className="container mx-auto py-8 px-4">
+        <div className="mb-8">
+            <h1 className="text-4xl font-headline font-bold">Dashboard</h1>
+            <p className="text-muted-foreground mt-2">Track all your internship applications in one place.</p>
+        </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle>Total Applications</CardTitle>
-                  <Briefcase className="h-4 w-4 text-muted-foreground" />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle>Total Applications</CardTitle>
+              <Briefcase className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{user ? totalApplications : 0}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle>Interviews</CardTitle>
+              <FileCheck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{user ? interviewCount : 0}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle>Offers</CardTitle>
+              <Award className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{user ? offeredCount : 0}</div>
+            </CardContent>
+          </Card>
+           {user && totalApplications > 0 && (
+            <Card className="md:col-span-2 lg:col-span-1">
+                <CardHeader className="items-center pb-0">
+                    <CardTitle>Application Status</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{totalApplications}</div>
+                <CardContent className="flex-1 pb-0">
+                    <ChartContainer
+                    config={chartConfig}
+                    className="mx-auto aspect-square h-[200px]"
+                    >
+                    <PieChart>
+                        <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent hideLabel />}
+                        />
+                        <ChartPie
+                        data={chartData}
+                        dataKey="count"
+                        nameKey="status"
+                        innerRadius={50}
+                        />
+                         <ChartLegend
+                            content={<ChartLegendContent nameKey="status" />}
+                            className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+                        />
+                    </PieChart>
+                    </ChartContainer>
                 </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle>Interviews</CardTitle>
-                  <FileCheck className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{interviewCount}</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle>Offers</CardTitle>
-                  <Award className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{offeredCount}</div>
-                </CardContent>
-              </Card>
-               {totalApplications > 0 && (
-                <Card className="md:col-span-2 lg:col-span-1">
-                    <CardHeader className="items-center pb-0">
-                        <CardTitle>Application Status</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex-1 pb-0">
-                        <ChartContainer
-                        config={chartConfig}
-                        className="mx-auto aspect-square h-[200px]"
-                        >
-                        <PieChart>
-                            <ChartTooltip
-                            cursor={false}
-                            content={<ChartTooltipContent hideLabel />}
-                            />
-                            <ChartPie
-                            data={chartData}
-                            dataKey="count"
-                            nameKey="status"
-                            innerRadius={50}
-                            />
-                             <ChartLegend
-                                content={<ChartLegendContent nameKey="status" />}
-                                className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
-                            />
-                        </PieChart>
-                        </ChartContainer>
+            </Card>
+           )}
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+          <div className="xl:col-span-2 space-y-6">
+             <h2 className="text-2xl font-headline font-bold">My Applications</h2>
+            {user && enrichedApplications.length > 0 ? (
+                enrichedApplications.map(app => <ApplicationCard key={app.id} application={app} />)
+            ) : (
+                <Card className="text-center py-12">
+                    <CardContent>
+                        <h3 className="text-xl font-semibold">{user ? "No Applications Yet" : "Sign In to Track Applications"}</h3>
+                        <p className="text-muted-foreground mt-2">{user ? "Start exploring and apply for internships to see them here." : "Sign in to your account to manage and track your applications."}</p>
+                        <Button asChild className="mt-4">
+                            <Link href={user ? "/internships" : "/signin"}>{user ? "Browse Internships" : "Sign In"}</Link>
+                        </Button>
                     </CardContent>
                 </Card>
-               )}
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-              <div className="xl:col-span-2 space-y-6">
-                 <h2 className="text-2xl font-headline font-bold">My Applications</h2>
-                {enrichedApplications.length > 0 ? (
-                    enrichedApplications.map(app => <ApplicationCard key={app.id} application={app} />)
-                ) : (
-                    <Card className="text-center py-12">
-                        <CardContent>
-                            <h3 className="text-xl font-semibold">No Applications Yet</h3>
-                            <p className="text-muted-foreground mt-2">Start exploring and apply for internships to see them here.</p>
-                            <Button asChild className="mt-4">
-                                <Link href="/internships">Browse Internships</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                )}
-              </div>
-              <div className="space-y-6">
-                <h2 className="text-2xl font-headline font-bold">Top Recommendations</h2>
-                 {isLoadingRecs && (
-                    <div className="space-y-4">
-                        <Skeleton className="h-32 w-full rounded-lg" />
-                        <Skeleton className="h-32 w-full rounded-lg" />
-                        <Skeleton className="h-32 w-full rounded-lg" />
-                    </div>
-                )}
-                {recommendations && (
-                    <div className="space-y-4">
-                        {recommendations.topInternships.map((rec, index) => (
-                            <RecommendationCard key={index} recommendation={rec} />
-                        ))}
-                    </div>
-                )}
-                 {!isLoadingRecs && (!recommendations || recommendations.topInternships.length === 0) && (
-                    <Card className="text-center py-12">
-                        <CardContent>
-                             <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
-                            <h3 className="text-xl font-semibold">No Recommendations</h3>
-                            <p className="text-muted-foreground mt-2">Update your profile with more skills to get better matches.</p>
-                             <Button asChild className="mt-4" variant="outline">
-                                <Link href="/profile">Update Profile</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                )}
-              </div>
-            </div>
+            )}
+          </div>
+          <div className="space-y-6">
+            <h2 className="text-2xl font-headline font-bold">Top Recommendations</h2>
+             {isLoadingRecs && (
+                <div className="space-y-4">
+                    <Skeleton className="h-32 w-full rounded-lg" />
+                    <Skeleton className="h-32 w-full rounded-lg" />
+                    <Skeleton className="h-32 w-full rounded-lg" />
+                </div>
+            )}
+            {user && recommendations && (
+                <div className="space-y-4">
+                    {recommendations.topInternships.map((rec, index) => (
+                        <RecommendationCard key={index} recommendation={rec} />
+                    ))}
+                </div>
+            )}
+             {!isLoadingRecs && (!user || !recommendations || recommendations.topInternships.length === 0) && (
+                <Card className="text-center py-12">
+                    <CardContent>
+                         <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
+                        <h3 className="text-xl font-semibold">{user ? "No Recommendations" : "Get Personalized Matches"}</h3>
+                        <p className="text-muted-foreground mt-2">{user ? "Update your profile with more skills to get better matches." : "Sign in to create a profile and get AI-powered internship recommendations."}</p>
+                         <Button asChild className="mt-4" variant="outline">
+                            <Link href={user ? "/profile" : "/signin"}>{user ? "Update Profile" : "Sign In"}</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
           </div>
         </div>
-    </AuthGuard>
+      </div>
+    </div>
   );
 }
 

@@ -28,11 +28,16 @@ const mockUser: User = {
 };
 
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: false, signIn: () => {}, signOut: () => {} });
+const AuthContext = createContext<AuthContextType>({ user: null, loading: true, signIn: () => {}, signOut: () => {} });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(mockUser);
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // In a real app, you'd check for a token here
+    setLoading(false);
+  }, []);
 
   const signIn = () => {
     setLoading(true);
