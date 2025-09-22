@@ -17,6 +17,7 @@ import { AIInternshipMatchingOutput } from '@/ai/flows/ai-internship-matching';
 import { getInternshipRecommendations } from '@/lib/actions';
 import RecommendationCard from '@/components/recommendation-card';
 import { Skeleton } from '@/components/ui/skeleton';
+import AuthGuard from '@/components/auth-guard';
 
 function getStatusVariant(status: Application['status']): 'default' | 'secondary' | 'destructive' | 'outline' {
     switch (status) {
@@ -150,7 +151,7 @@ function DashboardPageContent() {
               <Briefcase className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{user ? totalApplications : 0}</div>
+              <div className="text-2xl font-bold">{totalApplications}</div>
             </CardContent>
           </Card>
           <Card>
@@ -159,7 +160,7 @@ function DashboardPageContent() {
               <FileCheck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{user ? interviewCount : 0}</div>
+              <div className="text-2xl font-bold">{interviewCount}</div>
             </CardContent>
           </Card>
           <Card>
@@ -168,10 +169,10 @@ function DashboardPageContent() {
               <Award className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{user ? offeredCount : 0}</div>
+              <div className="text-2xl font-bold">{offeredCount}</div>
             </CardContent>
           </Card>
-           {user && totalApplications > 0 && (
+           {totalApplications > 0 && (
             <Card className="md:col-span-2 lg:col-span-1">
                 <CardHeader className="items-center pb-0">
                     <CardTitle>Application Status</CardTitle>
@@ -206,15 +207,15 @@ function DashboardPageContent() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
           <div className="xl:col-span-2 space-y-6">
              <h2 className="text-2xl font-headline font-bold">My Applications</h2>
-            {user && enrichedApplications.length > 0 ? (
+            {enrichedApplications.length > 0 ? (
                 enrichedApplications.map(app => <ApplicationCard key={app.id} application={app} />)
             ) : (
                 <Card className="text-center py-12">
                     <CardContent>
-                        <h3 className="text-xl font-semibold">{user ? "No Applications Yet" : "Sign In to Track Applications"}</h3>
-                        <p className="text-muted-foreground mt-2">{user ? "Start exploring and apply for internships to see them here." : "Sign in to your account to manage and track your applications."}</p>
+                        <h3 className="text-xl font-semibold">No Applications Yet</h3>
+                        <p className="text-muted-foreground mt-2">Start exploring and apply for internships to see them here.</p>
                         <Button asChild className="mt-4">
-                            <Link href={user ? "/internships" : "/signin"}>{user ? "Browse Internships" : "Sign In"}</Link>
+                            <Link href="/internships">Browse Internships</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -229,21 +230,21 @@ function DashboardPageContent() {
                     <Skeleton className="h-32 w-full rounded-lg" />
                 </div>
             )}
-            {user && recommendations && (
+            {recommendations && (
                 <div className="space-y-4">
                     {recommendations.topInternships.map((rec, index) => (
                         <RecommendationCard key={index} recommendation={rec} />
                     ))}
                 </div>
             )}
-             {!isLoadingRecs && (!user || !recommendations || recommendations.topInternships.length === 0) && (
+             {!isLoadingRecs && (!recommendations || recommendations.topInternships.length === 0) && (
                 <Card className="text-center py-12">
                     <CardContent>
                          <Sparkles className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
-                        <h3 className="text-xl font-semibold">{user ? "No Recommendations" : "Get Personalized Matches"}</h3>
-                        <p className="text-muted-foreground mt-2">{user ? "Update your profile with more skills to get better matches." : "Sign in to create a profile and get AI-powered internship recommendations."}</p>
+                        <h3 className="text-xl font-semibold">No Recommendations</h3>
+                        <p className="text-muted-foreground mt-2">Update your profile with more skills to get better matches.</p>
                          <Button asChild className="mt-4" variant="outline">
-                            <Link href={user ? "/profile" : "/signin"}>{user ? "Update Profile" : "Sign In"}</Link>
+                            <Link href="/profile">Update Profile</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -257,6 +258,8 @@ function DashboardPageContent() {
 
 export default function DashboardPage() {
     return (
-        <DashboardPageContent />
+        <AuthGuard>
+            <DashboardPageContent />
+        </AuthGuard>
     )
 }

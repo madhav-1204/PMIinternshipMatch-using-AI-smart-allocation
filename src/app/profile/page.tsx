@@ -24,6 +24,7 @@ import { useAuth } from '@/context/auth-provider';
 import { useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AuthGuard from '@/components/auth-guard';
 
 const profileSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -305,6 +306,8 @@ function ProfilePageContent() {
 
 export default function ProfilePage() {
     return (
-        <ProfilePageContent />
+        <AuthGuard>
+            <ProfilePageContent />
+        </AuthGuard>
     )
 }

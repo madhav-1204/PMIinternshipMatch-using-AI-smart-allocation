@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/auth-provider';
 import { studentProfile } from '@/lib/data';
 import Link from 'next/link';
+import AuthGuard from '@/components/auth-guard';
 
 function RecommendationsPageContent() {
   const [recommendations, setRecommendations] = useState<AIInternshipMatchingOutput | null>(null);
@@ -37,9 +38,11 @@ function RecommendationsPageContent() {
   };
   
   useEffect(() => {
-    handleGenerate();
+    if (user) {
+        handleGenerate();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user]);
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -47,7 +50,7 @@ function RecommendationsPageContent() {
         <Sparkles className="mx-auto h-12 w-12 text-accent mb-4" />
         <h1 className="text-4xl font-headline font-bold">AI-Powered Recommendations</h1>
         <p className="text-muted-foreground mt-2">
-            Our AI has analyzed the student profile to generate the top 3 internship matches. Keep the profile updated for the best results.
+            Our AI has analyzed your profile to generate the top 3 internship matches. Keep your profile updated for the best results.
         </p>
         
         <div className="flex gap-4 justify-center">
@@ -94,7 +97,7 @@ function RecommendationsPageContent() {
             <Card className="text-center py-12 border-dashed">
                 <CardContent>
                     <h3 className="text-xl font-semibold">Ready to find your match?</h3>
-                    <p className="text-muted-foreground mt-2">Click the button above to generate personalized recommendations based on the student profile.</p>
+                    <p className="text-muted-foreground mt-2">Click the button above to generate personalized recommendations based on your student profile.</p>
                 </CardContent>
             </Card>
         )}
@@ -105,6 +108,8 @@ function RecommendationsPageContent() {
 
 export default function RecommendationsPage() {
     return (
-        <RecommendationsPageContent />
+        <AuthGuard>
+            <RecommendationsPageContent />
+        </AuthGuard>
     )
 }
