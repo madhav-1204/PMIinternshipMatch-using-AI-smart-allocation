@@ -1,10 +1,10 @@
 
 import type { Metadata } from 'next';
 import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
 import { AuthProvider } from '@/context/auth-provider';
+import ToasterProvider from '@/components/toaster-provider';
 
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function RootLayout({
             <Header />
             <main className="flex-grow">{children}</main>
             <Footer />
-            <Toaster />
+            <ToasterProvider />
           </AuthProvider>
       </body>
     </html>
