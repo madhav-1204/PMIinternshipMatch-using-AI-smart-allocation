@@ -10,6 +10,7 @@ import ToasterProvider from '@/components/toaster-provider';
 export const metadata: Metadata = {
   title: 'PMInternMatch',
   description: 'AI-powered internship matching to launch your career.',
+  metadataBase: new URL('https://pm-intern-match.com'),
   openGraph: {
     title: 'PMInternMatch',
     description: 'AI-powered internship matching to launch your career.',
